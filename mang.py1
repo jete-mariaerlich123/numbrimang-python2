@@ -1,0 +1,246 @@
+
+import tkinter as tk
+import random
+
+# Mängu muutujad
+number = random.randint(1, 100)
+katsed = 0
+mang_kaib = True
+
+# Värvid
+ROOSA = "#f4a7c4"
+VALGE = "#ffffff"
+TUME = "#333333"
+HALL = "#555555"
+
+
+# Uue mängu alustamine
+def uus_mang():
+    global number, katsed, mang_kaib
+
+    number = random.randint(1, 100)
+    katsed = 0
+    mang_kaib = True
+
+    sisend.config(state="normal")
+    sisend.delete(0, tk.END)
+    sisend.focus()
+
+    arva_nupp.config(state="normal")
+
+    vastus.config(text="Proovi ära arvata!")
+    katsete_arv.config(text="Katseid: 0")
+
+    kysimus.pack_forget()
+    jah_nupp.pack_forget()
+    ei_nupp.pack_forget()
+
+    arva_nupp.pack(pady=8)
+
+
+# Numbri arvamine
+def arva(event=None):
+    global katsed, mang_kaib
+
+    if not mang_kaib:
+        return
+
+    sisestus = sisend.get()
+
+    if sisestus.strip() == "":
+        vastus.config(text="Palun sisesta number!")
+        return
+
+    try:
+        arv = int(sisestus)
+
+    except ValueError:
+        vastus.config(text="Sisesta palun täisarv!")
+        sisend.delete(0, tk.END)
+        return
+
+    if arv < 1 or arv > 100:
+        vastus.config(text="Number peab olema 1 kuni 100!")
+        sisend.delete(0, tk.END)
+        return
+
+    katsed += 1
+    katsete_arv.config(text="Katseid: " + str(katsed))
+
+    sisend.delete(0, tk.END)
+
+    if arv < number:
+        vastus.config(text="Liiga väike! Proovi uuesti.")
+
+    elif arv > number:
+        vastus.config(text="Liiga suur! Proovi uuesti.")
+
+    else:
+        vastus.config(text="Õige! Tubli!")
+        mang_kaib = False
+
+        sisend.config(state="disabled")
+        arva_nupp.pack_forget()
+
+        kysimus.pack(pady=10)
+        jah_nupp.pack(pady=4)
+        ei_nupp.pack(pady=4)
+
+
+# Mängu lõpetamine
+def lopeta():
+    aken.destroy()
+
+
+# Põhiaken
+aken = tk.Tk()
+aken.title("Arva number")
+aken.geometry("480x560")
+aken.configure(bg=ROOSA)
+aken.resizable(False, False)
+
+
+# Canvas ümardatud valge kasti jaoks
+canvas = tk.Canvas(
+    aken,
+    width=440,
+    height=520,
+    bg=ROOSA,
+    highlightthickness=0
+)
+
+canvas.place(relx=0.5, rely=0.5, anchor="center")
+
+
+# Ümardatud valge kast
+canvas.create_polygon(
+    35, 10,
+    405, 10,
+    430, 35,
+    430, 485,
+    405, 510,
+    35, 510,
+    10, 485,
+    10, 35,
+    fill=VALGE,
+    outline=VALGE,
+    smooth=True
+)
+
+
+# Mängu sisu valgesse kasti
+kast = tk.Frame(canvas, bg=VALGE)
+canvas.create_window(220, 260, window=kast, width=370, height=470)
+
+
+# Pealkiri
+pealkiri = tk.Label(
+    kast,
+    text="Arva number",
+    font=("Calibri", 28, "bold"),
+    fg=TUME,
+    bg=VALGE
+)
+pealkiri.pack(pady=(15, 8))
+
+
+# Juhised
+juhis = tk.Label(
+    kast,
+    text="Arva ära number 1 kuni 100.",
+    font=("Calibri", 16),
+    fg=HALL,
+    bg=VALGE
+)
+juhis.pack(pady=8)
+
+
+# Sisestusväli
+sisend = tk.Entry(
+    kast,
+    font=("Calibri", 18),
+    justify="center",
+    width=15
+)
+sisend.pack(pady=12)
+
+# Enter-klahviga arvamine
+sisend.bind("<Return>", arva)
+
+
+# Arvamise nupp
+arva_nupp = tk.Button(
+    kast,
+    text="Arva",
+    font=("Calibri", 14, "bold"),
+    bg=ROOSA,
+    fg=TUME,
+    relief="flat",
+    width=15,
+    command=arva
+)
+arva_nupp.pack(pady=8)
+
+
+# Vastuse kuvamine
+vastus = tk.Label(
+    kast,
+    text="Proovi ära arvata!",
+    font=("Calibri", 16, "bold"),
+    fg=TUME,
+    bg=VALGE,
+    wraplength=330
+)
+vastus.pack(pady=12)
+
+
+# Katsete loendur
+katsete_arv = tk.Label(
+    kast,
+    text="Katseid: 0",
+    font=("Calibri", 14),
+    fg=HALL,
+    bg=VALGE
+)
+katsete_arv.pack(pady=8)
+
+
+# Uuesti mängimise küsimus
+kysimus = tk.Label(
+    kast,
+    text="Kas soovid uuesti mängida?",
+    font=("Calibri", 15, "bold"),
+    fg=TUME,
+    bg=VALGE
+)
+
+
+# Jah-nupp
+jah_nupp = tk.Button(
+    kast,
+    text="Jah, mängime uuesti",
+    font=("Calibri", 12),
+    bg=ROOSA,
+    fg=TUME,
+    relief="flat",
+    width=20,
+    command=uus_mang
+)
+
+
+# Ei-nupp
+ei_nupp = tk.Button(
+    kast,
+    text="Ei, lõpeta mäng",
+    font=("Calibri", 12),
+    bg=ROOSA,
+    fg=TUME,
+    relief="flat",
+    width=20,
+    command=lopeta
+)
+
+
+# Mängu käivitamine
+sisend.focus()
+aken.mainloop()
